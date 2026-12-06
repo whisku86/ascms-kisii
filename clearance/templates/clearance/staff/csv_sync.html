@@ -1,0 +1,39 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}CSV fallback sync{% endblock %}
+{% block content %}
+<h1 class="page-title">CSV fallback sync</h1>
+{% if not allowed %}
+  <div class="gold-banner mt-4">CSV sync is available to Finance and Library staff only.</div>
+{% else %}
+  <p class="text-sm text-muted">Use this when the live {{ user.get_assigned_unit_display }} connection is unavailable.</p>
+  <div class="mt-5 grid gap-5 lg:grid-cols-3">
+    <section class="card lg:col-span-2">
+      <p class="eyebrow">1 Upload → 2 Validate → 3 Confirm with 2FA</p>
+      <form method="post" enctype="multipart/form-data" class="mt-3 space-y-3">
+        {% csrf_token %}
+        {% include "partials/field.html" with field=form.file %}
+        <button class="btn-primary" type="submit">Validate file</button>
+        <a class="link ml-2 text-sm" href="{% url 'clearance:staff_csv_template' %}">Download template ↓</a>
+      </form>
+    </section>
+    <aside class="info-banner">
+      <p class="font-bold">Rules</p>
+      <ul class="mt-1 list-disc pl-4">
+        <li>An amount above 0 sets a hold.</li>
+        <li>An amount of 0 lifts the hold to Pending. An officer still signs with 2FA.</li>
+        <li>Existing sign-offs are never overwritten.</li>
+        <li>Bad rows are quarantined and the same file cannot be imported twice.</li>
+      </ul>
+    </aside>
+  </div>
+  <h2 class="mt-6 font-bold">Import history</h2>
+  <ul class="mt-2 divide-y divide-line rounded-xl border border-line bg-white">
+    {% for batch in history %}
+      <li class="flex flex-wrap justify-between gap-2 p-3 text-sm">
+        <span><a class="link" href="{% url 'clearance:staff_csv_batch' batch.pk %}">{{ batch.filename }}</a> · {{ batch.created_at|date:"d M, H:i" }} · {{ batch.uploaded_by.display_name }}</span>
+        <span>{{ batch.get_state_display }} · {{ batch.rows_applied }}/{{ batch.rows_received }} applied</span>
+      </li>
+    {% empty %}<li class="p-4 text-sm text-muted">No imports yet.</li>{% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

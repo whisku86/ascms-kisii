@@ -1,0 +1,17 @@
+{% if user.role == "STUDENT" %}
+  <a class="nav-link {% if nav == 'overview' %}nav-link-active{% endif %}" href="{% url 'clearance:student_overview' %}">My clearance</a>
+  <a class="nav-link {% if nav == 'apply' %}nav-link-active{% endif %}" href="{% url 'clearance:student_apply' %}">New request</a>
+  <a class="nav-link {% if nav == 'documents' %}nav-link-active{% endif %}" href="{% url 'clearance:student_certificate' %}">Certificate</a>
+  <a class="nav-link {% if nav == 'notifications' %}nav-link-active{% endif %}" href="{% url 'clearance:student_notifications' %}">Notifications</a>
+{% elif user.role == "STAFF" %}
+  <a class="nav-link {% if nav == 'queue' %}nav-link-active{% endif %}" href="{% url 'clearance:staff_queue' %}">Approval queue</a>
+  {% if user.assigned_unit == "FINANCE" or user.assigned_unit == "LIBRARY" %}
+    <a class="nav-link {% if nav == 'csv' %}nav-link-active{% endif %}" href="{% url 'clearance:staff_csv_sync' %}">CSV sync</a>
+  {% endif %}
+  <a class="nav-link {% if nav == 'activity' %}nav-link-active{% endif %}" href="{% url 'clearance:staff_activity' %}">Activity &amp; audit</a>
+  <a class="nav-link {% if nav == '2fa' %}nav-link-active{% endif %}" href="{% url 'clearance:staff_2fa' %}">Two-factor</a>
+{% elif user.role == "MANAGEMENT" %}
+  <a class="nav-link {% if nav == 'executive' %}nav-link-active{% endif %}" href="{% url 'clearance:management_overview' %}">Executive overview</a>
+  <a class="nav-link {% if nav == 'graduates' %}nav-link-active{% endif %}" href="{% url 'clearance:management_graduates' %}">Graduation list</a>
+{% endif %}
+<a class="nav-link {% if nav == 'help' %}nav-link-active{% endif %}" href="{% url 'clearance:help' %}">Help</a>

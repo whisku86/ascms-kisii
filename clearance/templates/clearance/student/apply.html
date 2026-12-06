@@ -1,0 +1,23 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}Start clearance{% endblock %}
+{% block content %}
+<div class="max-w-xl">
+  <p class="eyebrow">Start your clearance</p>
+  <h1 class="page-title mt-1">One application. Six units.</h1>
+  <div class="card mt-5 text-sm">
+    <p class="text-base font-bold">{{ user.display_name }}</p>
+    <p>{{ user.reg_or_staff_id }} · {{ user.programme }}</p>
+    <p class="mt-2 text-muted">Updates go to {{ user.email }} and {{ user.masked_phone }}. Incorrect details? Contact {{ SUPPORT_EMAIL }}.</p>
+  </div>
+  <form method="post" class="card mt-4 space-y-4">
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}<div class="gold-banner text-sm" role="alert">{{ error }}</div>{% endfor %}
+    {% include "partials/field.html" with field=form.clearance_type %}
+    <p class="text-sm">Academic year: <strong>{{ academic_year }}</strong></p>
+    <div class="info-banner">Library, Finance, Halls of Residence, Laboratories, Academic Department and Examinations receive your request together.</div>
+    <label class="flex items-start gap-2 text-sm">{{ form.confirm }} <span>{{ form.confirm.label }}</span></label>
+    {% for error in form.confirm.errors %}<p class="text-sm font-semibold text-[#92400E]" role="alert">{{ error }}</p>{% endfor %}
+    <button class="btn-primary w-full" type="submit">Submit clearance request →</button>
+  </form>
+</div>
+{% endblock %}

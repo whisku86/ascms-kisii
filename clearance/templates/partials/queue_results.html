@@ -1,0 +1,33 @@
+<div class="mb-2 flex items-center justify-between text-sm">
+  <p>{{ page.paginator.count }} record{{ page.paginator.count|pluralize }}</p>
+  <a class="link" href="{% url 'clearance:staff_export' %}?tab={{ tab }}&q={{ q|urlencode }}&sort={{ sort }}">Export CSV ↓</a>
+</div>
+<div class="overflow-hidden rounded-xl border border-line bg-white">
+  <div class="hidden grid-cols-12 gap-3 bg-ksu-blue px-4 py-3 text-xs font-bold text-white uppercase md:grid" aria-hidden="true">
+    <span class="col-span-3">Student / application</span><span class="col-span-3">Programme</span><span class="col-span-2">{% if shows_balance %}Balance{% else %}Status note{% endif %}</span><span class="col-span-2">Status</span><span>Waiting</span><span>Action</span>
+  </div>
+  <ul class="divide-y divide-line">
+    {% for row in page %}
+      <li class="grid grid-cols-2 items-center gap-2 px-4 py-3 text-sm md:grid-cols-12 md:gap-3">
+        <div class="col-span-2 md:col-span-3">
+          <p class="font-bold">{{ row.application.student.display_name }}</p>
+          <p class="text-xs text-muted">{{ row.application.student.reg_or_staff_id }} · {{ row.application.application_ref }}</p>
+        </div>
+        <p class="col-span-2 md:col-span-3">{{ row.application.student.programme }}</p>
+        <p class="md:col-span-2">{% if shows_balance %}{% if row.amount_due is None %}Not available{% else %}KES {{ row.amount_due|floatformat:"2g" }}{% endif %}{% else %}{{ row.summary|truncatechars:48 }}{% endif %}</p>
+        <div class="md:col-span-2">{% include "partials/status_badge.html" with status=row.status %}</div>
+        <p>{{ row.waiting_display }}{% if row.is_over_sla %} <span class="badge-hold">Over target</span>{% endif %}</p>
+        <p class="text-right md:text-left"><a class="link" href="{% url 'clearance:staff_review' row.pk %}">{% if row.status == "HOLD" %}View hold{% elif row.status == "CLEARED" %}View{% else %}Review{% endif %}<span class="sr-only"> {{ row.application.student.display_name }}</span> →</a></p>
+      </li>
+    {% empty %}
+      <li class="p-6 text-center text-sm text-muted">No records match this view.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% if page.paginator.num_pages > 1 %}
+<nav class="mt-3 flex items-center justify-between text-sm" aria-label="Pages">
+  {% if page.has_previous %}<a class="btn-secondary" href="?tab={{ tab }}&q={{ q|urlencode }}&sort={{ sort }}&page={{ page.previous_page_number }}" hx-get="{% url 'clearance:staff_queue' %}?tab={{ tab }}&q={{ q|urlencode }}&sort={{ sort }}&page={{ page.previous_page_number }}" hx-target="#queue-results" hx-push-url="true">← Previous</a>{% else %}<span></span>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a class="btn-secondary" href="?tab={{ tab }}&q={{ q|urlencode }}&sort={{ sort }}&page={{ page.next_page_number }}" hx-get="{% url 'clearance:staff_queue' %}?tab={{ tab }}&q={{ q|urlencode }}&sort={{ sort }}&page={{ page.next_page_number }}" hx-target="#queue-results" hx-push-url="true">Next →</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}

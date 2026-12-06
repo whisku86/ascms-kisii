@@ -1,0 +1,45 @@
+/* Source for static/css/ascms.css. Rebuild: see tools/build_css.mjs */
+@import "tailwindcss";
+
+@theme {
+  --color-ksu-blue: #003399;
+  --color-ksu-blue-dark: #002B7F;
+  --color-ksu-blue-hover: #001F5C;
+  --color-ksu-sky: #0099FF;        /* decoration only: 3:1 on white, not for text */
+  --color-ksu-sky-soft: #E6F4FF;
+  --color-ksu-gold: #F4B400;       /* backgrounds and rules; never text on white */
+  --color-ksu-gold-soft: #FFF8E1;
+  --color-canvas: #F4F7FA;
+  --color-line: #E2E8F0;
+  --color-field: #64748B;          /* input borders need 3:1 contrast */
+  --color-ink: #1E293B;
+  --color-muted: #475569;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  body { background: #F4F7FA; color: #1E293B; }
+  :focus-visible { outline: 3px solid #0099FF; outline-offset: 2px; }
+  [x-cloak] { display: none !important; }
+}
+
+@utility btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold; }
+@utility badge { @apply inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold whitespace-nowrap; }
+
+@layer components {
+  .btn-primary { @apply btn bg-ksu-blue text-white hover:bg-ksu-blue-hover; }
+  .btn-secondary { @apply btn border border-line bg-white text-ksu-blue hover:bg-ksu-sky-soft; }
+  .link { @apply font-semibold text-ksu-blue underline underline-offset-2 hover:text-ksu-blue-hover; }
+  .card { @apply rounded-xl border border-line bg-white p-4 sm:p-5; }
+  .eyebrow { @apply text-xs font-semibold tracking-wide text-muted uppercase; }
+  .page-title { @apply text-2xl font-bold text-ksu-blue-dark sm:text-3xl; }
+  .input { @apply mt-1 block min-h-11 w-full rounded-lg border border-field bg-white px-3 py-2 text-base text-ink; }
+  .badge-cleared { @apply badge bg-[#DCFCE7] text-[#15803D]; }
+  .badge-hold { @apply badge bg-[#FEF3C7] text-[#92400E]; }
+  .badge-pending { @apply badge bg-[#F1F5F9] text-[#475569]; }
+  .info-banner { @apply rounded-xl border-l-4 border-ksu-sky bg-ksu-sky-soft p-4 text-sm; }
+  .gold-banner { @apply rounded-xl border-l-4 border-ksu-gold bg-ksu-gold-soft p-4; }
+  .nav-link { @apply block rounded-lg border-l-4 border-transparent px-3 py-2.5 text-sm text-white hover:bg-ksu-blue-hover; }
+  .nav-link-active { @apply border-ksu-gold bg-ksu-blue-hover font-semibold; }
+  .tab { @apply flex min-h-11 cursor-pointer items-center rounded-lg border border-line bg-white px-3 text-sm font-semibold text-ksu-blue peer-checked:border-ksu-blue peer-checked:bg-ksu-blue peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-ksu-sky; }
+}

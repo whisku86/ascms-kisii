@@ -1,0 +1,15 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}Activity{% endblock %}
+{% block content %}
+<h1 class="page-title">Activity &amp; audit</h1>
+<p class="text-sm text-muted">{{ user.get_assigned_unit_display }} only. Records cannot be edited or deleted.</p>
+<ul class="mt-4 divide-y divide-line rounded-xl border border-line bg-white">
+  {% for entry in page %}
+    <li class="p-3 text-sm">
+      <p class="font-semibold">{{ entry.action }}</p>
+      <p class="text-xs text-muted">{{ entry.timestamp|date:"d M Y, H:i:s" }} · {{ entry.actor.display_name|default:"System" }}{% if entry.application %} · {{ entry.application.application_ref }}{% endif %}{% if entry.source_check %} · {{ entry.source_check }}{% endif %}</p>
+    </li>
+  {% empty %}<li class="p-4 text-sm text-muted">No activity yet.</li>{% endfor %}
+</ul>
+{% include "partials/pagination.html" %}
+{% endblock %}

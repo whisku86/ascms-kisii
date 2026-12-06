@@ -1,0 +1,22 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}Two-factor authentication{% endblock %}
+{% block content %}
+<div class="max-w-md">
+  <h1 class="page-title">Two-factor authentication</h1>
+  {% if enrolled %}
+    <div class="info-banner mt-4">Two-factor authentication is on for your account. Lost your device? Ask ICT support to reset it.</div>
+    <a class="btn-primary mt-4" href="{% url 'clearance:staff_queue' %}">Go to approval queue →</a>
+  {% else %}
+    <div class="card mt-4">
+      <p class="text-sm">Scan this code with Google Authenticator, Microsoft Authenticator or a similar app.</p>
+      <div class="mt-3 flex justify-center">{{ qr|safe }}</div>
+      <p class="mt-3 text-sm">Or type this key: <code class="font-bold break-all">{{ secret }}</code></p>
+      <form method="post" class="mt-4 space-y-3">
+        {% csrf_token %}
+        {% include "partials/field.html" with field=form.totp_code %}
+        <button class="btn-primary w-full" type="submit">Confirm and turn on</button>
+      </form>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

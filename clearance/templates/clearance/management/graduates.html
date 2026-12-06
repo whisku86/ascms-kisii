@@ -1,0 +1,12 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}Graduation list{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div><h1 class="page-title">Verified graduation list</h1><p class="text-sm text-muted">{{ year }} · {{ page.paginator.count }} eligible</p></div>
+  <form method="post" action="{% url 'clearance:graduates_export' %}">{% csrf_token %}<button class="btn-primary">Export CSV ↓</button></form>
+</div>
+<ul class="mt-4 divide-y divide-line rounded-xl border border-line bg-white text-sm">
+  {% for a in page %}<li class="flex flex-wrap justify-between gap-2 p-3"><span><strong>{{ a.student.display_name }}</strong> · {{ a.student.reg_or_staff_id }} · {{ a.student.programme }}</span><span class="badge-cleared">✓ 6/6 · {{ a.certificate_id }}</span></li>{% empty %}<li class="p-4 text-muted">No one is fully cleared yet.</li>{% endfor %}
+</ul>
+{% include "partials/pagination.html" %}
+{% endblock %}

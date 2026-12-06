@@ -1,0 +1,7 @@
+reg_no,amount_due,reason,reference
+IN16/00019/23,0,,
+IN16/00024/23,2300.00,Outstanding tuition balance,FIN-2026-1301
+IN16/99999/23,100.00,Unknown student example,
+IN16/00031/23,0,,
+ED11/00208/23,500,Duplicate row example,
+ED11/00208/23,500,Duplicate row example,

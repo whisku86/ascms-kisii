@@ -1,0 +1,16 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<h1 class="page-title">Notifications</h1>
+<form method="post" class="card mt-4 flex flex-wrap items-center gap-4">
+  {% csrf_token %}
+  <label class="flex items-center gap-2">{{ form.notify_email }} {{ form.notify_email.label }}</label>
+  <label class="flex items-center gap-2">{{ form.notify_sms }} {{ form.notify_sms.label }}</label>
+  <button class="btn-primary" type="submit">Save preferences</button>
+</form>
+<ul class="mt-4 space-y-2">
+  {% for item in items %}
+    <li class="card text-sm"><p class="eyebrow">{{ item.get_channel_display }} · {{ item.created_at|date:"d M Y, H:i" }} · {{ item.delivered|yesno:"Sent (simulated),Queued" }}</p><p class="mt-1">{{ item.message }}</p></li>
+  {% empty %}<li class="card text-sm text-muted">No messages yet.</li>{% endfor %}
+</ul>
+{% endblock %}

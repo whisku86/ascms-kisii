@@ -1,0 +1,73 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}Review {{ row.application.student.display_name }}{% endblock %}
+{% block content %}
+<p><a class="link text-sm" href="{% url 'clearance:staff_queue' %}">← Back to approval queue</a></p>
+<div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+  <h1 class="page-title">Review student clearance</h1>
+  {% include "partials/status_badge.html" with status=row.status %}
+</div>
+<p class="text-sm">{{ row.application.student.display_name }} · {{ row.application.student.reg_or_staff_id }} · {{ row.application.student.programme }}</p>
+
+<div class="mt-5 grid gap-5 lg:grid-cols-3">
+  <div class="space-y-4 lg:col-span-2">
+    <section class="card">
+      <h2 class="font-bold">{{ row.get_unit_display }} verification</h2>
+      <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+        <div><dt class="eyebrow">Balance / charges</dt><dd class="text-lg font-bold">{% if row.amount_due is None %}Not available{% else %}KES {{ row.amount_due|floatformat:"2g" }}{% endif %}</dd></div>
+        <div><dt class="eyebrow">Source</dt><dd>{{ row.get_verification_source_display }}</dd></div>
+        <div><dt class="eyebrow">Last sync</dt><dd>{{ row.last_synced_at|date:"d M, H:i"|default:"Manual check" }}</dd></div>
+      </dl>
+      {% if row.has_balance %}<div class="gold-banner mt-3 text-sm"><strong>A balance prevents clearance.</strong> It must be settled before sign-off. {% if row.unit == "FINANCE" or row.unit == "LIBRARY" %}Update it with a CSV sync.{% else %}Once paid, record the hold again with amount 0.{% endif %}</div>{% endif %}
+      {% if row.status == "HOLD" %}<p class="mt-3 text-sm"><strong>{{ row.hold_reference }}:</strong> {{ row.hold_reason }}</p>{% endif %}
+      {% if row.internal_note %}<p class="mt-1 text-sm text-muted">Internal note: {{ row.internal_note }}</p>{% endif %}
+      {% for item in submissions %}<div class="info-banner mt-3">Student reference <strong>{{ item.reference }}</strong> ({{ item.submitted_at|date:"d M, H:i" }}) {{ item.note }}</div>{% endfor %}
+    </section>
+
+    {% if row.status == "CLEARED" %}
+      <div class="info-banner">Signed off by {{ row.reviewed_by.display_name }} on {{ row.reviewed_at|date:"d M Y, H:i" }}. This record is locked.</div>
+    {% elif not user.totp_confirmed %}
+      <div class="gold-banner"><p>Set up two-factor authentication to record decisions.</p><a class="btn-primary mt-2" href="{% url 'clearance:staff_2fa' %}">Set up 2FA</a></div>
+    {% else %}
+      <form method="post" class="card" novalidate
+            x-data="{ decision: '{{ form.decision.value|escapejs }}', open: {% if form.totp_code.errors %}true{% else %}false{% endif %}, enhanced: false }" x-init="enhanced = true">
+        {% csrf_token %}
+        <input type="hidden" name="version" value="{{ row.version }}">
+        <h2 class="font-bold">Record your decision</h2>
+        {% for error in form.decision.errors %}<p class="gold-banner mt-2 text-sm" role="alert">{{ error }}</p>{% endfor %}
+        <fieldset class="mt-3 flex flex-wrap gap-2">
+          <legend class="sr-only">Decision</legend>
+          <label><input class="peer sr-only" type="radio" name="decision" value="clear" x-model="decision" {% if form.decision.value == "clear" %}checked{% endif %} {% if row.has_balance %}disabled{% endif %}><span class="tab {% if row.has_balance %}line-through opacity-60{% endif %}">✓ Clear student</span></label>
+          <label><input class="peer sr-only" type="radio" name="decision" value="hold" x-model="decision" {% if form.decision.value == "hold" %}checked{% endif %}><span class="tab">! Flag a hold</span></label>
+        </fieldset>
+        <div class="mt-4 space-y-3" x-show="decision === 'hold'">
+          <p class="text-xs text-muted">The next four fields apply to holds only.</p>
+          {% include "partials/field.html" with field=form.hold_category %}
+          {% include "partials/field.html" with field=form.amount_due %}
+          {% include "partials/field.html" with field=form.hold_reason %}
+          {% include "partials/field.html" with field=form.resolution_instructions %}
+          {% include "partials/field.html" with field=form.internal_note %}
+        </div>
+        <label class="mt-4 flex items-center gap-2 text-sm">{{ form.send_update }} {{ form.send_update.label }}</label>
+        <button type="button" class="btn-primary mt-4" x-cloak x-show="enhanced"
+                @click="open = true; $nextTick(() => $refs.code.querySelector('input').focus())">Continue to 2FA →</button>
+        {% include "partials/totp_panel.html" with submit_label="Verify and sign" %}
+      </form>
+    {% endif %}
+  </div>
+
+  <aside class="space-y-4 text-sm">
+    <div class="card">
+      <h2 class="font-bold">Application</h2>
+      <p class="mt-1">{{ row.application.application_ref }} · {{ row.application.get_clearance_type_display }}</p>
+      <p>Submitted {{ row.application.submitted_at|date:"d M Y, H:i" }}</p>
+      <p class="mt-2 break-all">{{ row.application.student.email }}</p>
+    </div>
+    <div class="card">
+      <h2 class="font-bold">Audit trail</h2>
+      <ol class="mt-2 space-y-2">
+        {% for entry in trail %}<li class="border-l-4 border-ksu-sky pl-2"><span class="text-xs text-muted">{{ entry.timestamp|date:"d M, H:i" }}</span><br>{{ entry.action }}</li>{% empty %}<li class="text-muted">No decisions yet.</li>{% endfor %}
+      </ol>
+    </div>
+  </aside>
+</div>
+{% endblock %}

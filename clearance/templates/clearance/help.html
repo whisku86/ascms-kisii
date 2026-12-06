@@ -1,0 +1,10 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}Help{% endblock %}
+{% block content %}
+<h1 class="page-title">Help &amp; support</h1>
+<div class="mt-5 grid gap-4 md:grid-cols-2">
+  <div class="card"><h2 class="font-bold">Account and sign-in</h2><p class="mt-2 text-sm">ICT support: <a class="link" href="mailto:{{ SUPPORT_EMAIL }}">{{ SUPPORT_EMAIL }}</a></p></div>
+  <div class="card"><h2 class="font-bold">Fee balances</h2><p class="mt-2 text-sm">Finance Office: <a class="link" href="mailto:{{ FINANCE_EMAIL }}">{{ FINANCE_EMAIL }}</a></p></div>
+  <div class="card md:col-span-2"><h2 class="font-bold">How clearance works</h2><p class="mt-2 text-sm">Your request goes to all six units at the same time. Only the responsible unit can lift its hold. When all six sign off, your certificate unlocks.</p></div>
+</div>
+{% endblock %}

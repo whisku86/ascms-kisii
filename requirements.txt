@@ -1,0 +1,10 @@
+# Django 5.0 is the last series that supports MariaDB 10.4, which XAMPP ships.
+# It no longer receives security updates. For a live deployment, upgrade the
+# database to MariaDB 10.6+ and change this line to:  Django>=5.2,<5.3
+Django>=5.0.14,<5.1
+mysqlclient>=2.2
+pyotp>=2.9
+reportlab>=4.2
+cryptography>=43
+pypdf>=5.0
+python-dotenv>=1.0

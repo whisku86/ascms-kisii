@@ -1,0 +1,16 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#002B7F">
+  <title>{% block title %}Clearance{% endblock %} · ASCMS Kisii University</title>
+  <link rel="stylesheet" href="{% static 'css/ascms.css' %}">
+  <script defer src="{{ HTMX_SRC }}"></script>
+  <script defer src="{{ ALPINE_SRC }}"></script>
+</head>
+<body class="min-h-screen font-sans antialiased">
+  <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
+  {% block body %}{% endblock %}
+</body>
+</html>

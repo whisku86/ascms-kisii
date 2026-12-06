@@ -1,0 +1,44 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}Approval queue{% endblock %}
+{% block content %}
+<p class="eyebrow">{{ unit_label }}</p>
+<h1 class="page-title mt-1">Clear the queue. Keep students moving.</h1>
+
+<dl class="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <div class="card"><dt class="text-sm text-muted">Awaiting review</dt><dd class="text-3xl font-extrabold text-ksu-blue">{{ stats.pending }}</dd></div>
+  <div class="card {% if stats.holds %}border-t-4 border-t-ksu-gold{% endif %}"><dt class="text-sm text-muted">Active holds</dt><dd class="text-3xl font-extrabold text-ksu-blue">{{ stats.holds }}</dd></div>
+  <div class="card"><dt class="text-sm text-muted">Cleared today</dt><dd class="text-3xl font-extrabold text-ksu-blue">{{ stats.cleared_today }}</dd></div>
+  <div class="card {% if stats.over_sla %}border-2 border-ksu-gold bg-ksu-gold-soft{% endif %}"><dt class="text-sm text-muted">Over 24h target</dt><dd class="text-3xl font-extrabold {% if stats.over_sla %}text-[#92400E]{% else %}text-ksu-blue{% endif %}">{{ stats.over_sla }}</dd></div>
+</dl>
+
+{% if shows_balance %}
+<div class="info-banner mt-4 flex flex-wrap items-center justify-between gap-2">
+  <p>{% if last_sync %}Latest balance data: {{ last_sync.last_synced_at|date:"d M, H:i" }} ({{ last_sync.get_verification_source_display }}){% else %}No balance data has been synced yet.{% endif %}</p>
+  <a class="link" href="{% url 'clearance:staff_csv_sync' %}">CSV fallback sync →</a>
+</div>
+{% endif %}
+
+<form class="mt-5 space-y-3" method="get" action="{% url 'clearance:staff_queue' %}"
+      hx-get="{% url 'clearance:staff_queue' %}" hx-target="#queue-results" hx-push-url="true" hx-sync="this:replace"
+      hx-trigger="input changed delay:350ms from:#q, change from:#queue-tabs, change from:#sort, submit">
+  <fieldset id="queue-tabs" class="flex flex-wrap gap-2">
+    <legend class="sr-only">Filter requests</legend>
+    <label><input class="peer sr-only" type="radio" name="tab" value="all" {% if tab == "all" %}checked{% endif %}><span class="tab">All requests ({{ stats.open }})</span></label>
+    <label><input class="peer sr-only" type="radio" name="tab" value="pending" {% if tab == "pending" %}checked{% endif %}><span class="tab">Pending ({{ stats.pending }})</span></label>
+    <label><input class="peer sr-only" type="radio" name="tab" value="holds" {% if tab == "holds" %}checked{% endif %}><span class="tab">Holds ({{ stats.holds }})</span></label>
+  </fieldset>
+  <div class="flex flex-col gap-2 sm:flex-row">
+    <label class="flex-1"><span class="sr-only">Search</span><input id="q" class="input" type="search" name="q" value="{{ q }}" placeholder="Search name, Reg. No. or application…" autocomplete="off"></label>
+    <label><span class="sr-only">Sort</span>
+      <select id="sort" class="input" name="sort">
+        <option value="oldest" {% if sort != "newest" %}selected{% endif %}>Oldest first</option>
+        <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest first</option>
+      </select>
+    </label>
+    <noscript><button class="btn-primary" type="submit">Search</button></noscript>
+  </div>
+</form>
+
+<div id="queue-results" class="mt-3" aria-live="polite">{% include "partials/queue_results.html" %}</div>
+<p class="mt-3 text-xs text-muted">Every decision is timestamped, attributed and added to the audit trail. 2FA is required for sign-off.</p>
+{% endblock %}

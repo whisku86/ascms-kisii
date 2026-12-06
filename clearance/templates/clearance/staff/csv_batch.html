@@ -1,0 +1,27 @@
+{% extends "clearance/app_base.html" %}
+{% block title %}CSV batch {{ batch.pk }}{% endblock %}
+{% block content %}
+<p><a class="link text-sm" href="{% url 'clearance:staff_csv_sync' %}">← Back to CSV sync</a></p>
+<h1 class="page-title mt-2">{{ batch.filename }}</h1>
+<p class="text-sm text-muted">{{ batch.get_state_display }} · SHA-256 {{ batch.sha256|slice:":12" }}…</p>
+<dl class="mt-4 grid grid-cols-3 gap-3">
+  <div class="card"><dt class="text-sm text-muted">Rows received</dt><dd class="text-2xl font-bold">{{ batch.rows_received }}</dd></div>
+  <div class="card"><dt class="text-sm text-muted">{% if batch.state == "APPLIED" %}Records updated{% else %}Valid rows{% endif %}</dt><dd class="text-2xl font-bold text-[#15803D]">{% if batch.state == "APPLIED" %}{{ batch.rows_applied }}{% else %}{{ valid_count }}{% endif %}</dd></div>
+  <div class="card"><dt class="text-sm text-muted">Quarantined</dt><dd class="text-2xl font-bold text-[#92400E]">{{ batch.quarantined }}</dd></div>
+</dl>
+{% if batch.errors %}
+  <div class="gold-banner mt-4 text-sm">
+    <p class="font-bold">Rows needing correction</p>
+    <ul class="mt-1">{% for item in batch.errors|slice:":20" %}<li>Line {{ item.line }} · {{ item.reg_no }} · {{ item.problem }}</li>{% endfor %}</ul>
+    <p class="mt-2"><a class="link" href="{% url 'clearance:staff_csv_errors' batch.pk %}">Download full error report ↓</a></p>
+  </div>
+{% endif %}
+{% if batch.state == "PREVIEW" and valid_count %}
+  <form method="post" class="mt-4 max-w-md" novalidate x-data="{ open: {% if form.totp_code.errors %}true{% else %}false{% endif %}, enhanced: false }" x-init="enhanced = true">
+    {% csrf_token %}
+    <button type="button" class="btn-primary" x-cloak x-show="enhanced"
+            @click="open = true; $nextTick(() => $refs.code.querySelector('input').focus())">Import {{ valid_count }} valid row{{ valid_count|pluralize }} →</button>
+    {% include "partials/totp_panel.html" with submit_label="Verify and import" %}
+  </form>
+{% endif %}
+{% endblock %}

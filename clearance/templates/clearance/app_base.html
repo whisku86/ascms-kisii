@@ -1,0 +1,48 @@
+{% extends "clearance/base.html" %}
+{% block body %}
+<div class="lg:flex lg:min-h-screen">
+  <aside class="hidden w-64 shrink-0 flex-col bg-ksu-blue-dark p-4 text-white lg:flex">
+    <p class="text-2xl font-extrabold">ASCMS</p>
+    <p class="mt-1 border-b-4 border-ksu-gold pb-3 text-xs font-bold tracking-wider uppercase">Kisii University</p>
+    <nav class="mt-5 space-y-1" aria-label="Main">{% include "partials/nav_links.html" %}</nav>
+    <div class="mt-6 rounded-lg bg-ksu-blue p-3 text-xs">
+      {% if user.role == "STAFF" %}
+        <p class="font-bold uppercase">Assigned unit</p>
+        <p class="mt-1 text-sm font-semibold">{{ user.get_assigned_unit_display }}</p>
+        <p class="mt-1">Only your unit's records and decisions are available.</p>
+      {% else %}
+        <p class="font-bold">Your records, protected.</p>
+        <p class="mt-1">Role-based access. Every decision is logged.</p>
+      {% endif %}
+    </div>
+  </aside>
+
+  <div class="min-w-0 flex-1">
+    <header class="flex items-center justify-between gap-3 border-b border-line bg-ksu-blue-dark px-4 py-3 text-white lg:bg-white lg:px-8 lg:text-ink">
+      <p class="font-bold lg:hidden">ASCMS <span class="block text-xs font-normal">Kisii University</span></p>
+      <p class="hidden text-sm text-muted lg:block">{{ user.get_role_display }} portal</p>
+      <div class="flex items-center gap-3 text-sm">
+        <span class="hidden sm:inline">{{ user.display_name }}</span>
+        <form method="post" action="{% url 'clearance:logout' %}">{% csrf_token %}
+          <button class="btn-secondary" type="submit">Sign out</button>
+        </form>
+      </div>
+    </header>
+
+    <nav class="flex gap-1 overflow-x-auto bg-ksu-blue p-2 whitespace-nowrap lg:hidden" aria-label="Main">
+      {% include "partials/nav_links.html" %}
+    </nav>
+
+    <main id="main" class="mx-auto max-w-6xl p-4 sm:p-6 lg:p-8">
+      {% if messages %}
+        <div class="mb-4 space-y-2" role="status">
+          {% for message in messages %}
+            <div class="{% if message.tags == 'error' %}gold-banner{% else %}info-banner{% endif %}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

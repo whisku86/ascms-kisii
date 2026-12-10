@@ -4,6 +4,7 @@ import time
 from datetime import timedelta
 
 import pyotp
+from django.contrib.auth import get_user_model
 from django.db import transaction
 from django.utils import timezone
 
@@ -14,7 +15,7 @@ STEP = 30
 
 def verify_code(user, code):
     """Return (ok, error_message). Each time-step can be used once."""
-    User = type(user)
+    User = get_user_model()
     with transaction.atomic():
         locked = User.objects.select_for_update().get(pk=user.pk)
         now = timezone.now()
